@@ -60,11 +60,20 @@ impl G2 {
     /// # Arguments
     /// * `s` - A string slice containing the `G2` element in base 10.
     ///
-    /// # Panics
-    /// May panic if initialization fails or the string is invalid.
-    pub fn set_str(&mut self, s: &str) {
+    /// # Errors
+    /// Returns `BlsError::InvalidData` if `s` is not a valid point. `self` is
+    /// left unchanged in that case.
+    pub fn set_str(&mut self, s: &str) -> Result<(), BlsError> {
         INIT.call_once(init_library);
-        unsafe { mclBnG2_setStr(self, s.as_ptr(), s.len(), 10) };
+        // Parse into a temporary: on failure the C library may leave its
+        // output partially written.
+        let mut parsed = G2::default();
+        if unsafe { mclBnG2_setStr(&mut parsed, s.as_ptr(), s.len(), 10) } != 0 {
+            return Err(BlsError::InvalidData);
+        }
+
+        *self = parsed;
+        Ok(())
     }
 
     /// Deserializes a `G2` element from a byte slice.

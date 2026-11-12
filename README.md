@@ -108,9 +108,11 @@ Like the node, `fast_aggregate_verify_checked` does not check the public keys th
 
 - Checks if self is a valid public key of the correct group order.
 
-`set_str(&mut self, s: &str)`
+`set_str(&mut self, s: &str) -> Result<(), BlsError>`
 
-- Sets the G2 element from a **base-10** string.
+- Sets the G2 element from a **base-10** string:
+  - `Ok(())` if successful;
+  - Return `BlsError::InvalidData` if the string is not a valid point; self is left unchanged.
 
 `deserialize_g2(&mut self, buf: &[u8]) -> bool`
 

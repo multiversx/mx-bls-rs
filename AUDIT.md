@@ -31,7 +31,7 @@ Result: **176 checks, 0 mismatches.**
 | 3 | Medium | Fixed | Order-verification toggles are global, unsynchronised and misdocumented |
 | 4 | Medium | Fixed | `build.rs` breaks when the crate is a workspace member in a subdirectory |
 | 5 | Medium | Fixed | No checked sign/verify API matching Go |
-| 6 | Low | Open | `G2::set_str` ignores errors and leaves a corrupted point |
+| 6 | Low | Fixed | `G2::set_str` ignores errors and leaves a corrupted point |
 | 7 | Low | Open | FFI declarations don't match the C header |
 | 8 | Low | Open | Secret-key hygiene |
 | 9 | Low | Open | Public point fields allow unchecked points |
@@ -95,7 +95,7 @@ Downstream, `mx-sdk-rs` can replace its own checks in `crypto_functions_bls.rs` 
 
 The return code of `mclBnG2_setStr` is discarded ([src/g2.rs](src/g2.rs)). With invalid input the point is left partially overwritten and invalid (`is_valid = false`), and `serialize()` still succeeds on it.
 
-Recommendation: return `Result<(), BlsError>`.
+Fix: `set_str` returns `Result<(), BlsError>`. It parses into a temporary and assigns only on success, so invalid input leaves the value unchanged. `tests/set_str.rs` covers a valid point and four invalid inputs (empty, non-numeric, wrong field count, not on the curve). The one downstream caller, `mx-sdk-rs` `create_public_key_from_bytes`, discards the result; its constant parses correctly (it is herumi's public-key generator), and the value is overwritten by `deserialize_g2` right after, so the call can simply be removed.
 
 ### 7. FFI declarations don't match the C header (Low)
 
@@ -150,5 +150,5 @@ Only the KOSK aggregation scheme (active on mainnet) can be implemented with thi
 2. Make the order toggles `unsafe` and fix the README default (done).
 3. Fix `build.rs` (`CARGO_MANIFEST_DIR`, `links`) (done).
 4. Add checked sign/verify matching Go (done).
-5. Correct FFI types, make `set_str` return `Result`, harden `SecretKey`.
+5. Correct FFI types, make `set_str` return `Result` (done), harden `SecretKey`.
 6. Commit the Go-generated vectors as tests and run them in CI; upgrade the archives to v1.37.0.

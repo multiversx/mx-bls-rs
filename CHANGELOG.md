@@ -13,6 +13,7 @@ This file contains a centralizes a trace of all published crate versions, with t
 - Removes the 32-bit `arm` build targets, which were wrongly linked against the aarch64 archives; they now fail with "Unsupported target".
 - The build script reruns only when `build.rs` or `executors/` changes.
 - Adds checked functions with the same input checks as mx-chain-crypto-go: `G1::is_valid_point`, `G2::is_valid_point`, `SecretKey::sign_checked`, `G1::verify_checked`, `G1::aggregate_checked` and `G1::fast_aggregate_verify_checked`. The raw functions are unchanged.
+- **Breaking:** `G2::set_str` now returns `Result<(), BlsError>`. Invalid input returns `BlsError::InvalidData` and leaves the value unchanged; before, the error was ignored and the point was left partly overwritten and invalid.
 
 
 ## [multiversx-bls 0.2.1] - 2026-05-27
