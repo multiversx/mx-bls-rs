@@ -5,12 +5,16 @@ use std::ffi::c_int;
 use crate::{BlsError, bls_api::*};
 
 /// public key type
+///
+/// The coordinates are private: they are in the C library's internal
+/// representation, and setting them directly would bypass validation. Use
+/// `serialize` and `from_serialized` to convert to and from bytes.
 #[derive(Default, Debug, Clone, Copy, Eq)]
 #[repr(C)]
 pub struct G2 {
-    pub x: [[u64; MCLBN_FP_UNIT_SIZE]; 2],
-    pub y: [[u64; MCLBN_FP_UNIT_SIZE]; 2],
-    pub z: [[u64; MCLBN_FP_UNIT_SIZE]; 2],
+    x: [[u64; MCLBN_FP_UNIT_SIZE]; 2],
+    y: [[u64; MCLBN_FP_UNIT_SIZE]; 2],
+    z: [[u64; MCLBN_FP_UNIT_SIZE]; 2],
 }
 
 impl PartialEq for G2 {
@@ -85,11 +89,19 @@ impl G2 {
     ///
     /// # Returns
     /// `true` if deserialization is successful and the buffer length matches, otherwise `false`.
+    /// `self` is left unchanged in that case.
     pub fn deserialize_g2(&mut self, buf: &[u8]) -> bool {
         INIT.call_once(init_library);
-        let n = unsafe { mclBnG2_deserialize(self, buf.as_ptr(), buf.len()) };
+        // Parse into a temporary: on failure the C library may leave its
+        // output partially written.
+        let mut parsed = G2::default();
+        let n = unsafe { mclBnG2_deserialize(&mut parsed, buf.as_ptr(), buf.len()) };
+        if n == 0 || n != buf.len() {
+            return false;
+        }
 
-        n > 0 && n == buf.len()
+        *self = parsed;
+        true
     }
 
     /// Checks if the `G2` element is the point at infinity (zero element).
@@ -151,11 +163,21 @@ impl G2 {
         Ok(buf)
     }
 
+    /// return true if `buf` is deserialized successfully; otherwise `self` is
+    /// left unchanged
+    /// * `buf` - serialized data by `serialize`
     pub fn deserialize(&mut self, buf: &[u8]) -> bool {
         INIT.call_once(init_library);
-        let n = unsafe { blsPublicKeyDeserialize(self, buf.as_ptr(), buf.len()) };
+        // Parse into a temporary: on failure the C library may leave its
+        // output partially written.
+        let mut parsed = G2::default();
+        let n = unsafe { blsPublicKeyDeserialize(&mut parsed, buf.as_ptr(), buf.len()) };
+        if n == 0 || n != buf.len() {
+            return false;
+        }
 
-        n > 0 && n == buf.len()
+        *self = parsed;
+        true
     }
 
     /// return deserialized `buf`

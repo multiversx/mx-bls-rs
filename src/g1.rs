@@ -6,12 +6,16 @@ use std::ffi::c_int;
 use crate::{BlsError, bls_api::*};
 
 /// signature type
+///
+/// The coordinates are private: they are in the C library's internal
+/// representation, and setting them directly would bypass validation. Use
+/// `serialize` and `from_serialized` to convert to and from bytes.
 #[derive(Default, Debug, Clone, Copy, Eq)]
 #[repr(C)]
 pub struct G1 {
-    pub x: [u64; MCLBN_FP_UNIT_SIZE],
-    pub y: [u64; MCLBN_FP_UNIT_SIZE],
-    pub z: [u64; MCLBN_FP_UNIT_SIZE],
+    x: [u64; MCLBN_FP_UNIT_SIZE],
+    y: [u64; MCLBN_FP_UNIT_SIZE],
+    z: [u64; MCLBN_FP_UNIT_SIZE],
 }
 
 impl PartialEq for G1 {
@@ -169,13 +173,21 @@ impl G1 {
         unsafe { blsSignatureVerifyOrder(c_int::from(verify)) }
     }
 
-    /// return true if `buf` is deserialized successfully
+    /// return true if `buf` is deserialized successfully; otherwise `self` is
+    /// left unchanged
     /// * `buf` - serialized data by `serialize`
     pub fn deserialize(&mut self, buf: &[u8]) -> bool {
         INIT.call_once(init_library);
-        let n = unsafe { blsSignatureDeserialize(self, buf.as_ptr(), buf.len()) };
+        // Parse into a temporary: on failure the C library may leave its
+        // output partially written.
+        let mut parsed = G1::default();
+        let n = unsafe { blsSignatureDeserialize(&mut parsed, buf.as_ptr(), buf.len()) };
+        if n == 0 || n != buf.len() {
+            return false;
+        }
 
-        n > 0 && n == buf.len()
+        *self = parsed;
+        true
     }
 
     /// return deserialized `buf`

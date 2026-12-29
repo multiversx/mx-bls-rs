@@ -34,7 +34,7 @@ Result: **176 checks, 0 mismatches.**
 | 6 | Low | Fixed | `G2::set_str` ignores errors and leaves a corrupted point |
 | 7 | Low | Fixed | FFI declarations don't match the C header |
 | 8 | Low | Fixed | Secret-key hygiene |
-| 9 | Low | Open | Public point fields allow unchecked points |
+| 9 | Low | Fixed | Public point fields allow unchecked points |
 | 10 | Low | Open | `aggregate(&[])` keeps a stale value |
 | 11 | Info | Open | Only the KOSK aggregation scheme is supported |
 | 12 | Info | Open | API cleanup items |
@@ -119,6 +119,8 @@ Fix: `SecretKey` is no longer `Copy` (`Clone` stays, so copies are explicit), `D
 ### 9. Public point fields (Low)
 
 `G1` and `G2` expose `pub x, y, z` in the C library's internal (Montgomery) representation. Callers can build points that never went through validation, and the internal layout becomes part of the public API.
+
+Fix: the fields are private. A second route to unvalidated points turned up while fixing this: a failed `G1::deserialize`, `G2::deserialize` or `G2::deserialize_g2` returned `false` but left an invalid point in `self`. They now leave `self` unchanged, like `G2::set_str`; `tests/deserialize.rs` covers this. Points outside the prime-order subgroup can still be deserialized after disabling the order check, which takes an `unsafe` call (finding 3).
 
 ### 10. `aggregate(&[])` (Low)
 
