@@ -1,3 +1,7 @@
+use std::fmt;
+use std::ptr;
+use std::sync::atomic::{Ordering, compiler_fence};
+
 use crate::BlsError;
 use crate::bls_api::*;
 use crate::constants::MCLBN_FR_UNIT_SIZE;
@@ -6,10 +10,33 @@ use crate::g2::G2;
 use crate::init::{INIT, init_library};
 
 /// secret key type
-#[derive(Default, Debug, Clone, Copy, Eq)]
+///
+/// The key is overwritten with zeros when dropped. It is not `Copy`, so
+/// duplicating it takes an explicit `clone`, and `Debug` does not print it.
+///
+/// Zeroing covers only the value being dropped: moving a key may leave a stale
+/// copy of its bytes in memory, and the buffer returned by
+/// [`SecretKey::serialize`] is the caller's to erase.
+#[derive(Default, Clone, Eq)]
 #[repr(C)]
 pub struct SecretKey {
     d: [u64; MCLBN_FR_UNIT_SIZE],
+}
+
+impl Drop for SecretKey {
+    fn drop(&mut self) {
+        // A volatile write is not removed by the optimiser, unlike a plain
+        // write to a value that is never read again.
+        unsafe { ptr::write_volatile(&mut self.d, [0; MCLBN_FR_UNIT_SIZE]) };
+        compiler_fence(Ordering::SeqCst);
+    }
+}
+
+impl fmt::Debug for SecretKey {
+    /// Never prints the key itself.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("SecretKey(<redacted>)")
+    }
 }
 
 impl PartialEq for SecretKey {

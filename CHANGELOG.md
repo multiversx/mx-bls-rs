@@ -16,6 +16,7 @@ This file contains a centralizes a trace of all published crate versions, with t
 - **Breaking:** `G2::set_str` now returns `Result<(), BlsError>`. Invalid input returns `BlsError::InvalidData` and leaves the value unchanged; before, the error was ignored and the point was left partly overwritten and invalid.
 - The C function declarations now match the C headers exactly (`c_int` for C `int`, `c_char` for `char *`); several returned or took `int` but were declared as `usize` or `u8`.
 - `SecretKey::set_by_csprng` panics with a clear message if the system random source fails, instead of ignoring the error.
+- **Breaking:** `SecretKey` is no longer `Copy`; use `clone` where a second copy is really needed. The key is overwritten with zeros on drop, and `Debug` prints `SecretKey(<redacted>)` instead of the key's contents.
 
 
 ## [multiversx-bls 0.2.1] - 2026-05-27

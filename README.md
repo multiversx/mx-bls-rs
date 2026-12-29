@@ -151,6 +151,8 @@ Like the node, `fast_aggregate_verify_checked` does not check the public keys th
 
 ## Secret Key
 
+`SecretKey` is overwritten with zeros when dropped, is not `Copy` (use `clone` explicitly), and its `Debug` output does not contain the key. The bytes returned by `serialize` are not erased automatically.
+
 `set_by_csprng(&mut self)`
 
 - Initializes the secret key using a cryptographically secure random number generator (CSPRNG). Panics if the generated key is zero.

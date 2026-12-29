@@ -33,7 +33,7 @@ Result: **176 checks, 0 mismatches.**
 | 5 | Medium | Fixed | No checked sign/verify API matching Go |
 | 6 | Low | Fixed | `G2::set_str` ignores errors and leaves a corrupted point |
 | 7 | Low | Fixed | FFI declarations don't match the C header |
-| 8 | Low | Open | Secret-key hygiene |
+| 8 | Low | Fixed | Secret-key hygiene |
 | 9 | Low | Open | Public point fields allow unchecked points |
 | 10 | Low | Open | `aggregate(&[])` keeps a stale value |
 | 11 | Info | Open | Only the KOSK aggregation scheme is supported |
@@ -114,6 +114,8 @@ Fix: every declaration in `src/bls_api.rs` was checked against `bls.h` and `bn.h
 
 `SecretKey` derives `Copy` and `Debug` (printing the key's internal limbs) and is never zeroed on drop. Recommendation: remove `Copy`, redact `Debug`, zero on drop. This is a breaking change.
 
+Fix: `SecretKey` is no longer `Copy` (`Clone` stays, so copies are explicit), `Debug` prints `SecretKey(<redacted>)`, and `Drop` overwrites the key with a volatile write, without adding a dependency. `tests/secret_key.rs` covers the redaction and the zeroing. Remaining limits, stated in the type's documentation: a move may leave a stale copy of the bytes in memory, and the `Vec` returned by `serialize` is not erased.
+
 ### 9. Public point fields (Low)
 
 `G1` and `G2` expose `pub x, y, z` in the C library's internal (Montgomery) representation. Callers can build points that never went through validation, and the internal layout becomes part of the public API.
@@ -152,5 +154,5 @@ Only the KOSK aggregation scheme (active on mainnet) can be implemented with thi
 2. Make the order toggles `unsafe` and fix the README default (done).
 3. Fix `build.rs` (`CARGO_MANIFEST_DIR`, `links`) (done).
 4. Add checked sign/verify matching Go (done).
-5. Correct FFI types (done), make `set_str` return `Result` (done), harden `SecretKey`.
+5. Correct FFI types (done), make `set_str` return `Result` (done), harden `SecretKey` (done).
 6. Commit the Go-generated vectors as tests and run them in CI; upgrade the archives to v1.37.0.
