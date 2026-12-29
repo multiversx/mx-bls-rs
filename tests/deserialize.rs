@@ -1,4 +1,4 @@
-//! A failed deserialization must not leave an invalid point behind
+//! A failed deserialization must leave the previous value unchanged
 //! (AUDIT.md, finding 9).
 
 use multiversx_bls::{G1, G2, SecretKey};
@@ -43,5 +43,22 @@ fn failed_g2_deserialize_leaves_value_unchanged() {
         assert!(!pk.deserialize_g2(&bad), "accepted {bad:02x?}");
         assert_eq!(pk, original);
         assert!(G2::from_serialized(&bad).is_err());
+    }
+}
+
+#[test]
+fn failed_secret_key_deserialize_leaves_value_unchanged() {
+    let original = SecretKey::from_hex_str("2").unwrap();
+    let valid = SecretKey::from_hex_str("3").unwrap().serialize().unwrap();
+
+    let mut extended = valid.clone();
+    extended.push(0);
+    let too_large = vec![0xff; valid.len()];
+
+    for bad in [vec![], extended, too_large] {
+        let mut sk = original.clone();
+        assert!(!sk.deserialize(&bad), "accepted {bad:02x?}");
+        assert_eq!(sk, original);
+        assert!(SecretKey::from_serialized(&bad).is_err());
     }
 }

@@ -1,4 +1,5 @@
 use std::fmt;
+use std::mem;
 use std::ptr;
 use std::sync::atomic::{Ordering, compiler_fence};
 
@@ -109,13 +110,24 @@ impl SecretKey {
         v
     }
 
-    /// return true if `buf` is deserialized successfully
+    /// return true if `buf` is deserialized successfully; otherwise `self` is
+    /// left unchanged
     /// * `buf` - serialized data by `serialize`
     pub fn deserialize(&mut self, buf: &[u8]) -> bool {
         INIT.call_once(init_library);
 
-        let n = unsafe { blsSecretKeyDeserialize(self, buf.as_ptr(), buf.len()) };
-        n > 0 && n == buf.len()
+        // Parse into a temporary: on failure the C library may leave its
+        // output partially written.
+        let mut parsed = SecretKey::default();
+        let n = unsafe { blsSecretKeyDeserialize(&mut parsed, buf.as_ptr(), buf.len()) };
+        if n == 0 || n != buf.len() {
+            return false;
+        }
+
+        // Swap rather than move, so that no copy of the new key stays behind:
+        // `parsed` now holds the old key, which is zeroed on drop.
+        mem::swap(self, &mut parsed);
+        true
     }
 
     /// return deserialized `buf`
