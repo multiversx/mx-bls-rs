@@ -203,7 +203,8 @@ Only the KOSK (knowledge of secret key) multi-signature scheme, the one active o
 
 ## Executors
 
-- Executors are extracted from [bls-go-binary](https://github.com/herumi/bls-go-binary), version `v1.28.2`.
+- Executors are extracted from [bls-go-binary](https://github.com/herumi/bls-go-binary), version `v1.37.0`, the version the MultiversX node uses.
+- On x86_64 Linux and Windows they need the C++ standard library (`libstdc++`) of GCC 11 or newer.
 
 ## Usage
 
