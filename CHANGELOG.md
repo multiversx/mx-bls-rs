@@ -26,7 +26,7 @@ This file contains a centralizes a trace of all published crate versions, with t
 - Documents that only the KOSK multi-signature scheme is supported.
 - Adds test vectors generated with mx-chain-crypto-go v1.3.3 (`tests/go_vectors.txt`), and their generator (`tools/go-vectors`).
 - Upgrades the bundled static libraries from bls-go-binary v1.28.2 to v1.37.0, the version used by the MultiversX node. On x86_64 Linux and Windows, linking now needs the `libstdc++` of GCC 11 or newer.
-- CI also runs on Linux arm64.
+- CI also runs on Linux arm64 and macOS x86_64.
 
 
 ## [multiversx-bls 0.2.1] - 2026-05-27

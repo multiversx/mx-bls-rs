@@ -1,9 +1,17 @@
-use std::{
-    collections::HashSet,
-    fs::File,
-    io::{BufRead, BufReader},
-    mem,
-};
+//! Basic tests, and three small vector files: `sign.txt`, `aggregate.txt` and
+//! `fast_aggregate_verify.txt`.
+//!
+//! The files come from herumi/bls-eth-rust, the project this crate was forked
+//! from, added there in 2020 for the Ethereum variant of BLS. In September 2025
+//! (commit 804a664) their keys, signatures and some expected results were
+//! replaced for the MultiversX variant: signatures in G1, public keys in G2.
+//! They were later checked against mx-chain-crypto-go v1.3.3, which gives the
+//! same result in all 23 cases.
+//!
+//! Messages are signed as the text shown in the file, not decoded from hex. The
+//! larger set of vectors, generated from the Go code, is in `go_vectors.rs`.
+
+use std::{collections::HashSet, mem};
 
 use multiversx_bls::*;
 
@@ -63,12 +71,9 @@ fn test_sign_serialize() {
 
 #[test]
 fn test_aggregate() {
-    let f = File::open("tests/aggregate.txt").unwrap();
-    let file = BufReader::new(&f);
     let mut sigs: Vec<G1> = Vec::new();
 
-    for l in file.lines() {
-        let line = l.unwrap();
+    for line in include_str!("aggregate.txt").lines() {
         let elements: Vec<&str> = line.split_whitespace().collect();
         match elements[0] {
             "sig" => sigs.push(signature_deserialize_hex_str(elements[1])),
@@ -96,14 +101,11 @@ fn one_test_sign(sk_hex: &str, msg: &str, sig_hex: &str) {
 
 #[test]
 fn test_sign() {
-    let f = File::open("tests/sign.txt").unwrap();
-    let file = BufReader::new(&f);
     let mut sk_hex = String::new();
     let mut msg = String::new();
 
-    for s in file.lines() {
-        let line = s.unwrap();
-        let v: Vec<&str> = line.split(' ').collect();
+    for line in include_str!("sign.txt").lines() {
+        let v: Vec<&str> = line.split_whitespace().collect();
         match v[0] {
             "sec" => sk_hex = v[1].to_string(),
             "msg" => msg = v[1].to_string(),
@@ -118,30 +120,25 @@ fn test_sign() {
 
 #[test]
 fn test_fast_aggregate_verify() {
-    let f = File::open("tests/fast_aggregate_verify.txt").unwrap();
-    let file = BufReader::new(&f);
-
     let mut pubs: Vec<G2> = Vec::new();
-    let mut sig = G1::default();
+    let mut sig: Result<G1, BlsError> = Err(BlsError::InvalidData);
     let mut msg: Vec<u8> = Vec::new();
 
-    for l in file.lines() {
-        let line = l.unwrap();
+    for line in include_str!("fast_aggregate_verify.txt").lines() {
         let elements: Vec<&str> = line.split_whitespace().collect();
         match elements[0] {
             "pub" => pubs.push(public_key_deserialize_hex_str(elements[1])),
             "msg" => {
                 msg = elements[1].into();
             }
-            "sig" => {
-                let err = sig.deserialize(&hex::decode(elements[1]).unwrap());
-                if !err {
-                    continue;
-                }
-            }
+            // Some cases have a signature that must not decode.
+            "sig" => sig = G1::from_serialized(&hex::decode(elements[1]).unwrap()),
             "out" => {
                 let out = elements[1] == "true";
-                assert_eq!(sig.fast_aggregate_verify(&pubs, &msg), out);
+                let valid = sig
+                    .as_ref()
+                    .is_ok_and(|sig| sig.fast_aggregate_verify(&pubs, &msg));
+                assert_eq!(valid, out);
                 pubs.clear();
             }
             _ => (),

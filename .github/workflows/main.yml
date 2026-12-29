@@ -15,8 +15,8 @@ jobs:
   build-and-test:
     strategy:
       matrix:
-        # macos-latest is arm64 too.
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+        # macos-latest is arm64; macos-15-intel is the x86_64 runner.
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
 
     steps:
