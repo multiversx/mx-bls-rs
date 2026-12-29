@@ -35,7 +35,7 @@ Result: **176 checks, 0 mismatches.**
 | 7 | Low | Fixed | FFI declarations don't match the C header |
 | 8 | Low | Fixed | Secret-key hygiene |
 | 9 | Low | Fixed | Public point fields allow unchecked points |
-| 10 | Low | Open | `aggregate(&[])` keeps a stale value |
+| 10 | Low | Fixed | `aggregate(&[])` keeps a stale value |
 | 11 | Info | Open | Only the KOSK aggregation scheme is supported |
 | 12 | Info | Open | API cleanup items |
 
@@ -125,6 +125,8 @@ Fix: the fields are private. A second route to unvalidated points turned up whil
 ### 10. `aggregate(&[])` (Low)
 
 `G1::aggregate` returns early on an empty slice and leaves the previous value in place. Go's `Sign.Aggregate` passes `n = 0` to C, which sets the result to the identity.
+
+Fix: `G1::aggregate` sets `self` to the identity when the slice is empty. `G1::aggregate_checked` already rejected an empty slice. `tests/checked.rs` covers both.
 
 ### 11. KOSK only (Info)
 

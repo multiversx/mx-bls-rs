@@ -143,3 +143,14 @@ fn aggregate_checked_rejects_empty_and_identity() {
         Err(BlsError::InvalidData)
     );
 }
+
+#[test]
+fn raw_aggregate_of_nothing_is_the_identity() {
+    let _l = lock();
+    let mut sig = key("1234").sign(MSG);
+    assert!(!sig.is_zero());
+
+    sig.aggregate(&[]);
+    assert!(sig.is_zero());
+    assert_eq!(sig, G1::default());
+}

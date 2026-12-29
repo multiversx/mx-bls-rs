@@ -121,9 +121,14 @@ impl G1 {
 
     /// set the aggregated signature of `sigs`
     /// * `sigs` - signatures to be aggregated
+    ///
+    /// The previous value of `self` is discarded. If `sigs` is empty, `self`
+    /// becomes the identity, as in Go. Prefer [`G1::aggregate_checked`], which
+    /// rejects an empty slice and invalid signatures.
     pub fn aggregate(&mut self, sigs: &[G1]) {
         INIT.call_once(init_library);
         if sigs.is_empty() {
+            *self = G1::default();
             return;
         }
 
