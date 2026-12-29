@@ -1,3 +1,4 @@
+use std::ffi::c_int;
 use std::sync::Once;
 
 use crate::bls_api::blsInit;
@@ -25,8 +26,8 @@ pub fn init_library() {
     }
 }
 
-fn init(curve_type: CurveType) -> Result<(), i32> {
-    match unsafe { blsInit(curve_type as usize, MCLBN_COMPILED_TIME_VAR) } {
+fn init(curve_type: CurveType) -> Result<(), c_int> {
+    match unsafe { blsInit(curve_type as c_int, MCLBN_COMPILED_TIME_VAR as c_int) } {
         0 => Ok(()),
         code => Err(code),
     }

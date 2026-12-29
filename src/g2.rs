@@ -1,5 +1,7 @@
 use crate::constants::MCLBN_FP_UNIT_SIZE;
 use crate::init::{INIT, init_library};
+use std::ffi::c_int;
+
 use crate::{BlsError, bls_api::*};
 
 /// public key type
@@ -68,7 +70,7 @@ impl G2 {
         // Parse into a temporary: on failure the C library may leave its
         // output partially written.
         let mut parsed = G2::default();
-        if unsafe { mclBnG2_setStr(&mut parsed, s.as_ptr(), s.len(), 10) } != 0 {
+        if unsafe { mclBnG2_setStr(&mut parsed, s.as_ptr().cast(), s.len(), 10) } != 0 {
             return Err(BlsError::InvalidData);
         }
 
@@ -129,14 +131,14 @@ impl G2 {
     /// into this crate while it runs.
     pub unsafe fn verify_public_key_order(verify: bool) {
         INIT.call_once(init_library);
-        unsafe { blsPublicKeyVerifyOrder(verify as i32) }
+        unsafe { blsPublicKeyVerifyOrder(c_int::from(verify)) }
     }
 
     /// return serialized byte array
     pub fn serialize(&self) -> Result<Vec<u8>, BlsError> {
         INIT.call_once(init_library);
 
-        let size = unsafe { mclBn_getFpByteSize() * 2 };
+        let size = byte_size(unsafe { mclBn_getFpByteSize() }) * 2;
         let mut buf = vec![0u8; size];
 
         let n = unsafe { blsPublicKeySerialize(buf.as_mut_ptr(), size, self) };

@@ -109,7 +109,10 @@ fn non_subgroup_points_are_rejected_even_with_order_check_off() {
     assert!(!bad_pk.is_valid_point());
     assert!(!bad_sig.verify_checked(&pk, MSG));
     assert!(!sig.verify_checked(&bad_pk, MSG));
-    assert_eq!(G1::aggregate_checked(&[sig, bad_sig]), Err(BlsError::InvalidData));
+    assert_eq!(
+        G1::aggregate_checked(&[sig, bad_sig]),
+        Err(BlsError::InvalidData)
+    );
 }
 
 #[test]
@@ -135,5 +138,8 @@ fn aggregate_checked_rejects_empty_and_identity() {
     let sig = key("1234").sign(MSG);
 
     assert_eq!(G1::aggregate_checked(&[]), Err(BlsError::InvalidData));
-    assert_eq!(G1::aggregate_checked(&[sig, G1::default()]), Err(BlsError::InvalidData));
+    assert_eq!(
+        G1::aggregate_checked(&[sig, G1::default()]),
+        Err(BlsError::InvalidData)
+    );
 }

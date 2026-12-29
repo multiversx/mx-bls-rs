@@ -24,9 +24,10 @@ impl SecretKey {
     /// init secret key by CSPRNG
     pub fn set_by_csprng(&mut self) {
         INIT.call_once(init_library);
-        unsafe { blsSecretKeySetByCSPRNG(self) }
-        let ret = unsafe { mclBnFr_isZero(self) };
-        if ret == 1 {
+        if unsafe { blsSecretKeySetByCSPRNG(self) } != 0 {
+            panic!("CSPRNG failed: no system random source available")
+        }
+        if unsafe { mclBnFr_isZero(self) } == 1 {
             panic!("zero secretkey")
         }
     }
@@ -34,7 +35,7 @@ impl SecretKey {
     /// set hexadecimal string `s` to `self`
     pub fn set_hex_str(&mut self, s: &str) -> bool {
         INIT.call_once(init_library);
-        unsafe { blsSecretKeySetHexStr(self, s.as_ptr(), s.len()) == 0 }
+        unsafe { blsSecretKeySetHexStr(self, s.as_ptr().cast(), s.len()) == 0 }
     }
 
     /// return the secret key set by hexadecimal string `s`
@@ -104,7 +105,7 @@ impl SecretKey {
     pub fn serialize(&self) -> Result<Vec<u8>, BlsError> {
         INIT.call_once(init_library);
 
-        let size = unsafe { mclBn_getFrByteSize() };
+        let size = byte_size(unsafe { mclBn_getFrByteSize() });
         let mut buf = vec![0u8; size];
 
         let n = unsafe { blsSecretKeySerialize(buf.as_mut_ptr(), size, self) };

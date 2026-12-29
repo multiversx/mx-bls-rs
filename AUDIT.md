@@ -32,7 +32,7 @@ Result: **176 checks, 0 mismatches.**
 | 4 | Medium | Fixed | `build.rs` breaks when the crate is a workspace member in a subdirectory |
 | 5 | Medium | Fixed | No checked sign/verify API matching Go |
 | 6 | Low | Fixed | `G2::set_str` ignores errors and leaves a corrupted point |
-| 7 | Low | Open | FFI declarations don't match the C header |
+| 7 | Low | Fixed | FFI declarations don't match the C header |
 | 8 | Low | Open | Secret-key hygiene |
 | 9 | Low | Open | Public point fields allow unchecked points |
 | 10 | Low | Open | `aggregate(&[])` keeps a stale value |
@@ -108,6 +108,8 @@ In [src/bls_api.rs](src/bls_api.rs):
 
 This works on current 64-bit little-endian ABIs but is undefined behaviour in Rust. Use `std::ffi::c_int`.
 
+Fix: every declaration in `src/bls_api.rs` was checked against `bls.h` and `bn.h`. C `int` is now `c_int` and `char *` is `c_char`; `mclSize` stays `usize` (it is `size_t`). Byte sizes go through a `byte_size` helper that panics on a negative value. `set_by_csprng` now checks the `blsSecretKeySetByCSPRNG` result and panics if the random source fails. The differential test still gives 272 checks and 0 mismatches.
+
 ### 8. Secret-key hygiene (Low)
 
 `SecretKey` derives `Copy` and `Debug` (printing the key's internal limbs) and is never zeroed on drop. Recommendation: remove `Copy`, redact `Debug`, zero on drop. This is a breaking change.
@@ -150,5 +152,5 @@ Only the KOSK aggregation scheme (active on mainnet) can be implemented with thi
 2. Make the order toggles `unsafe` and fix the README default (done).
 3. Fix `build.rs` (`CARGO_MANIFEST_DIR`, `links`) (done).
 4. Add checked sign/verify matching Go (done).
-5. Correct FFI types, make `set_str` return `Result` (done), harden `SecretKey`.
+5. Correct FFI types (done), make `set_str` return `Result` (done), harden `SecretKey`.
 6. Commit the Go-generated vectors as tests and run them in CI; upgrade the archives to v1.37.0.

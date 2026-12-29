@@ -1,6 +1,8 @@
 use crate::constants::MCLBN_FP_UNIT_SIZE;
 use crate::g2::G2;
 use crate::init::{INIT, init_library};
+use std::ffi::c_int;
+
 use crate::{BlsError, bls_api::*};
 
 /// signature type
@@ -164,7 +166,7 @@ impl G1 {
     /// into this crate while it runs.
     pub unsafe fn verify_signature_order(verify: bool) {
         INIT.call_once(init_library);
-        unsafe { blsSignatureVerifyOrder(verify as i32) }
+        unsafe { blsSignatureVerifyOrder(c_int::from(verify)) }
     }
 
     /// return true if `buf` is deserialized successfully
@@ -190,7 +192,7 @@ impl G1 {
     pub fn serialize(&self) -> Result<Vec<u8>, BlsError> {
         INIT.call_once(init_library);
 
-        let size = unsafe { mclBn_getFpByteSize() };
+        let size = byte_size(unsafe { mclBn_getFpByteSize() });
         let mut buf = vec![0u8; size];
 
         let n = unsafe { blsSignatureSerialize(buf.as_mut_ptr(), size, self) };

@@ -14,6 +14,8 @@ This file contains a centralizes a trace of all published crate versions, with t
 - The build script reruns only when `build.rs` or `executors/` changes.
 - Adds checked functions with the same input checks as mx-chain-crypto-go: `G1::is_valid_point`, `G2::is_valid_point`, `SecretKey::sign_checked`, `G1::verify_checked`, `G1::aggregate_checked` and `G1::fast_aggregate_verify_checked`. The raw functions are unchanged.
 - **Breaking:** `G2::set_str` now returns `Result<(), BlsError>`. Invalid input returns `BlsError::InvalidData` and leaves the value unchanged; before, the error was ignored and the point was left partly overwritten and invalid.
+- The C function declarations now match the C headers exactly (`c_int` for C `int`, `c_char` for `char *`); several returned or took `int` but were declared as `usize` or `u8`.
+- `SecretKey::set_by_csprng` panics with a clear message if the system random source fails, instead of ignoring the error.
 
 
 ## [multiversx-bls 0.2.1] - 2026-05-27
