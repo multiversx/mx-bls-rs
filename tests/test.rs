@@ -55,7 +55,7 @@ fn test_sign_serialize() {
     let pk = sk.get_public_key();
     let sig = sk.sign(msg);
 
-    assert!(sig.verify(pk, msg));
+    assert!(sig.verify(&pk, msg));
     serialize_test! {SecretKey, sk};
     serialize_test! {G2, pk};
     serialize_test! {G1, sig};
@@ -90,7 +90,7 @@ fn one_test_sign(sk_hex: &str, msg: &str, sig_hex: &str) {
     let msg = msg.as_bytes();
     let sig = sk.sign(msg);
 
-    assert!(sig.verify(pk, msg));
+    assert!(sig.verify(&pk, msg));
     assert_eq!(signature_serialize_to_hex_str(&sig), sig_hex);
 }
 

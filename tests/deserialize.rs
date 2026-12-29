@@ -32,6 +32,7 @@ fn failed_g1_deserialize_leaves_value_unchanged() {
 }
 
 #[test]
+#[allow(deprecated)] // `deserialize_g2` must behave like `deserialize`
 fn failed_g2_deserialize_leaves_value_unchanged() {
     let original = SecretKey::from_hex_str("2").unwrap().get_public_key();
     let other = SecretKey::from_hex_str("3").unwrap().get_public_key();

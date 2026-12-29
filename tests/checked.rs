@@ -66,7 +66,7 @@ fn empty_message_is_rejected() {
 
     // The raw functions accept the empty message; the checked ones must not.
     let sig = sk.sign(b"");
-    assert!(sig.verify(pk, b""));
+    assert!(sig.verify(&pk, b""));
     assert!(!sig.verify_checked(&pk, b""));
     assert!(sig.fast_aggregate_verify(&[pk], b""));
     assert!(!sig.fast_aggregate_verify_checked(&[pk], b""));

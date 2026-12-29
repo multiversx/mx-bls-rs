@@ -82,26 +82,10 @@ impl G2 {
         Ok(())
     }
 
-    /// Deserializes a `G2` element from a byte slice.
-    ///
-    /// # Arguments
-    /// * `buf` - A byte slice containing the serialized `G2` element.
-    ///
-    /// # Returns
-    /// `true` if deserialization is successful and the buffer length matches, otherwise `false`.
-    /// `self` is left unchanged in that case.
+    /// Same as [`G2::deserialize`].
+    #[deprecated(note = "identical to `G2::deserialize`; use that instead")]
     pub fn deserialize_g2(&mut self, buf: &[u8]) -> bool {
-        INIT.call_once(init_library);
-        // Parse into a temporary: on failure the C library may leave its
-        // output partially written.
-        let mut parsed = G2::default();
-        let n = unsafe { mclBnG2_deserialize(&mut parsed, buf.as_ptr(), buf.len()) };
-        if n == 0 || n != buf.len() {
-            return false;
-        }
-
-        *self = parsed;
-        true
+        self.deserialize(buf)
     }
 
     /// Checks if the `G2` element is the point at infinity (zero element).
@@ -133,9 +117,8 @@ impl G2 {
     ///
     /// The setting is process-wide: it changes how every `G2` is deserialized,
     /// in every thread, including by other crates using this one. With the
-    /// check disabled, `deserialize`, `deserialize_g2` and `from_serialized`
-    /// accept points outside the prime-order subgroup; check them with
-    /// `is_valid_order`.
+    /// check disabled, `deserialize` and `from_serialized` accept points
+    /// outside the prime-order subgroup; check them with `is_valid_order`.
     ///
     /// # Safety
     /// The setting is a global variable in the C library, written without

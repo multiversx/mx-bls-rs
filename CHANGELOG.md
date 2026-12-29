@@ -20,6 +20,9 @@ This file contains a centralizes a trace of all published crate versions, with t
 - **Breaking:** the `x`, `y` and `z` fields of `G1` and `G2` are now private. They held the C library's internal representation and allowed building points that were never validated; use `serialize` and `from_serialized` instead.
 - `G1::deserialize`, `G2::deserialize`, `G2::deserialize_g2`, `SecretKey::deserialize` and `SecretKey::set_hex_str` leave the value unchanged when they return `false`; before, it could be left overwritten, for points with an invalid one.
 - `G1::aggregate` with no signatures now sets the value to the identity, as Go does; before, it silently kept the previous value.
+- **Breaking:** `G1::verify` takes the public key by reference (`&G2`), like `verify_checked`.
+- **Breaking:** removes the `GT` type, which nothing in the crate could produce or use.
+- Deprecates `G2::deserialize_g2`, which is identical to `G2::deserialize`.
 
 
 ## [multiversx-bls 0.2.1] - 2026-05-27

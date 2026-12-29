@@ -37,7 +37,7 @@ Result: **176 checks, 0 mismatches.**
 | 9 | Low | Fixed | Public point fields allow unchecked points |
 | 10 | Low | Fixed | `aggregate(&[])` keeps a stale value |
 | 11 | Info | Open | Only the KOSK aggregation scheme is supported |
-| 12 | Info | Open | API cleanup items |
+| 12 | Info | Fixed | API cleanup items |
 
 ### 1. Calls before initialisation segfault (High)
 
@@ -137,6 +137,8 @@ Only the KOSK aggregation scheme (active on mainnet) can be implemented with thi
 - `GT` is exported but nothing can produce one (no pairing function).
 - `G2::deserialize` and `G2::deserialize_g2` behave identically (confirmed by the differential test).
 - `G1::verify` takes the 288-byte `G2` by value.
+
+Fix: `GT` is removed. `G2::deserialize_g2` is deprecated and forwards to `G2::deserialize`; it is kept for now because `mx-sdk-rs` calls it. `G1::verify` takes `&G2`, like `verify_checked`.
 
 ## Tests and CI
 

@@ -8,7 +8,6 @@ use std::ffi::{c_char, c_int};
 
 use crate::g1::G1;
 use crate::g2::G2;
-use crate::gt::GT;
 use crate::secret_key::SecretKey;
 
 /// Converts a byte size returned by the C library as `int` to `usize`.
@@ -29,7 +28,6 @@ unsafe extern "C" {
         buf_size: usize,
         io_mode: c_int,
     ) -> c_int;
-    pub unsafe fn mclBnG2_deserialize(x: *mut G2, buf: *const u8, buf_size: usize) -> usize;
     pub unsafe fn mclBnG2_isZero(x: *const G2) -> c_int;
     pub unsafe fn mclBnG2_isValid(x: *const G2) -> c_int;
 
@@ -96,6 +94,4 @@ unsafe extern "C" {
 
     pub unsafe fn blsPublicKeyAdd(public_key_1: *mut G2, public_key_2: *const G2);
     pub unsafe fn blsSignatureAdd(signature_1: *mut G1, signature_2: *const G1);
-
-    pub unsafe fn mclBnGT_isEqual(lhs: *const GT, rhs: *const GT) -> c_int;
 }

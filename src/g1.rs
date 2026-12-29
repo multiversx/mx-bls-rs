@@ -46,7 +46,7 @@ impl G1 {
         !msg.is_empty()
             && public_key.is_valid_point()
             && self.is_valid_point()
-            && self.verify(*public_key, msg)
+            && self.verify(public_key, msg)
     }
 
     /// Verifies `self` as an aggregated signature of `msg` by all
@@ -78,9 +78,9 @@ impl G1 {
     /// return true if `self` is valid signature of `msg` for `public_key`
     ///
     /// No input checks: prefer [`G1::verify_checked`], which matches the node.
-    pub fn verify(&self, public_key: G2, msg: &[u8]) -> bool {
+    pub fn verify(&self, public_key: &G2, msg: &[u8]) -> bool {
         INIT.call_once(init_library);
-        unsafe { blsVerify(self, &public_key, msg.as_ptr(), msg.len()) == 1 }
+        unsafe { blsVerify(self, public_key, msg.as_ptr(), msg.len()) == 1 }
     }
 
     /// return true if `self` is a valid signature of `msg` for `public keys`

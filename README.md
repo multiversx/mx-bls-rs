@@ -43,7 +43,7 @@ Like the node, `fast_aggregate_verify_checked` does not check the public keys th
   - The aggregated signature if successful;
   - Return `BlsError::InvalidData` if `sigs` is empty or any signature is not a valid point.
 
-`verify(&self, public_key: G2, msg: &[u8]) -> bool`
+`verify(&self, public_key: &G2, msg: &[u8]) -> bool`
 
 - Checks if self is a valid signature of message for the given public key. No input checks.
 
@@ -116,7 +116,7 @@ Like the node, `fast_aggregate_verify_checked` does not check the public keys th
 
 `deserialize_g2(&mut self, buf: &[u8]) -> bool`
 
-- Deserializes a G2 element from a byte buffer.
+- Deprecated: identical to `deserialize`, use that instead.
 
 `is_zero(&self) -> bool`
 
@@ -210,7 +210,7 @@ let buffer = [0; 96];
 
 let mut public_key = G2::default();
 
-if !public_key.deserialize_g2(&buffer) {
+if !public_key.deserialize(&buffer) {
     return Err(BlsError::InvalidData);
 }
 ```

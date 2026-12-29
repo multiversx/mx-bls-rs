@@ -22,7 +22,7 @@ fn signing(c: &mut Criterion) {
 
     group.bench_function("Verify a Signature", |b| {
         b.iter(|| {
-            black_box(sign.verify(public_key, msg));
+            black_box(sign.verify(&public_key, msg));
         })
     });
 
@@ -62,7 +62,7 @@ fn aggregation(c: &mut Criterion) {
     let public_key = secret_key.get_public_key();
     let msg = "hello".as_bytes();
     let signature = secret_key.sign(msg);
-    assert!(signature.verify(public_key, msg));
+    assert!(signature.verify(&public_key, msg));
 
     let mut public_keys = [G2::default(); N];
     let mut signatures = [G1::default(); N];
