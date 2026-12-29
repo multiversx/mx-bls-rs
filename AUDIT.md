@@ -120,7 +120,7 @@ Fix: `SecretKey` is no longer `Copy` (`Clone` stays, so copies are explicit), `D
 
 `G1` and `G2` expose `pub x, y, z` in the C library's internal (Montgomery) representation. Callers can build points that never went through validation, and the internal layout becomes part of the public API.
 
-Fix: the fields are private. A second route to unvalidated points turned up while fixing this: a failed `G1::deserialize`, `G2::deserialize` or `G2::deserialize_g2` returned `false` but left an invalid point in `self`. They now leave `self` unchanged, like `G2::set_str`; `SecretKey::deserialize` could likewise overwrite the existing key on failure and has the same fix. `tests/deserialize.rs` covers all four. Points outside the prime-order subgroup can still be deserialized after disabling the order check, which takes an `unsafe` call (finding 3).
+Fix: the fields are private. A second route to unvalidated points turned up while fixing this: a failed `G1::deserialize`, `G2::deserialize` or `G2::deserialize_g2` returned `false` but left an invalid point in `self`. They now leave `self` unchanged, like `G2::set_str`; `SecretKey::deserialize` and `SecretKey::set_hex_str` could likewise overwrite the existing key on failure and have the same fix. `tests/deserialize.rs` covers all five. Points outside the prime-order subgroup can still be deserialized after disabling the order check, which takes an `unsafe` call (finding 3).
 
 ### 10. `aggregate(&[])` (Low)
 

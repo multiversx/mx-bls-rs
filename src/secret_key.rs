@@ -60,10 +60,18 @@ impl SecretKey {
         }
     }
 
-    /// set hexadecimal string `s` to `self`
+    /// set hexadecimal string `s` to `self`; return false and leave `self`
+    /// unchanged if `s` is not a valid key
     pub fn set_hex_str(&mut self, s: &str) -> bool {
         INIT.call_once(init_library);
-        unsafe { blsSecretKeySetHexStr(self, s.as_ptr().cast(), s.len()) == 0 }
+        // Same approach as `deserialize`: parse into a temporary, then swap.
+        let mut parsed = SecretKey::default();
+        if unsafe { blsSecretKeySetHexStr(&mut parsed, s.as_ptr().cast(), s.len()) } != 0 {
+            return false;
+        }
+
+        mem::swap(self, &mut parsed);
+        true
     }
 
     /// return the secret key set by hexadecimal string `s`

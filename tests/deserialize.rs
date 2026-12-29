@@ -62,3 +62,17 @@ fn failed_secret_key_deserialize_leaves_value_unchanged() {
         assert!(SecretKey::from_serialized(&bad).is_err());
     }
 }
+
+#[test]
+fn failed_set_hex_str_leaves_value_unchanged() {
+    let original = SecretKey::from_hex_str("2").unwrap();
+
+    let too_large = "f".repeat(64);
+    let too_long = "f".repeat(200);
+    for bad in ["", "zz", "12zz", too_large.as_str(), too_long.as_str()] {
+        let mut sk = original.clone();
+        assert!(!sk.set_hex_str(bad), "accepted {bad:?}");
+        assert_eq!(sk, original, "input {bad:?} changed the value");
+        assert!(SecretKey::from_hex_str(bad).is_err());
+    }
+}

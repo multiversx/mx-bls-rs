@@ -18,7 +18,7 @@ This file contains a centralizes a trace of all published crate versions, with t
 - `SecretKey::set_by_csprng` panics with a clear message if the system random source fails, instead of ignoring the error.
 - **Breaking:** `SecretKey` is no longer `Copy`; use `clone` where a second copy is really needed. The key is overwritten with zeros on drop, and `Debug` prints `SecretKey(<redacted>)` instead of the key's contents.
 - **Breaking:** the `x`, `y` and `z` fields of `G1` and `G2` are now private. They held the C library's internal representation and allowed building points that were never validated; use `serialize` and `from_serialized` instead.
-- `G1::deserialize`, `G2::deserialize`, `G2::deserialize_g2` and `SecretKey::deserialize` leave the value unchanged when they return `false`; before, it could be left overwritten, for points with an invalid one.
+- `G1::deserialize`, `G2::deserialize`, `G2::deserialize_g2`, `SecretKey::deserialize` and `SecretKey::set_hex_str` leave the value unchanged when they return `false`; before, it could be left overwritten, for points with an invalid one.
 
 
 ## [multiversx-bls 0.2.1] - 2026-05-27
