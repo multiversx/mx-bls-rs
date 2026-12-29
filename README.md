@@ -159,7 +159,7 @@ Only the KOSK (knowledge of secret key) multi-signature scheme, the one active o
 
 `set_by_csprng(&mut self)`
 
-- Initializes the secret key using a cryptographically secure random number generator (CSPRNG). Panics if the generated key is zero.
+- Initializes the secret key using a cryptographically secure random number generator (CSPRNG). Panics if the system random source fails or the generated key is zero.
 
 `set_hex_str(&mut self, s: &str) -> bool`
 
