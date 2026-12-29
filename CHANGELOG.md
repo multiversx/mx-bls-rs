@@ -24,6 +24,7 @@ This file contains a centralizes a trace of all published crate versions, with t
 - **Breaking:** removes the `GT` type, which nothing in the crate could produce or use.
 - Deprecates `G2::deserialize_g2`, which is identical to `G2::deserialize`.
 - Documents that only the KOSK multi-signature scheme is supported.
+- Adds test vectors generated with mx-chain-crypto-go v1.3.3 (`tests/go_vectors.txt`), and their generator (`tools/go-vectors`).
 
 
 ## [multiversx-bls 0.2.1] - 2026-05-27

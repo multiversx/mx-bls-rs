@@ -13,6 +13,7 @@ documentation = "https://docs.multiversx.com/"
 description = "BLS signature library for MultiversX"
 keywords = ["multiversx", "BLS", "blockchain"]
 categories = ["cryptography"]
+exclude = ["tools"]
 
 # The bundled static archives export the herumi bls/mcl C symbols. Declaring
 # them lets Cargo reject a build graph that would link them twice.
