@@ -36,7 +36,7 @@ Result: **176 checks, 0 mismatches.**
 | 8 | Low | Fixed | Secret-key hygiene |
 | 9 | Low | Fixed | Public point fields allow unchecked points |
 | 10 | Low | Fixed | `aggregate(&[])` keeps a stale value |
-| 11 | Info | Open | Only the KOSK aggregation scheme is supported |
+| 11 | Info | Documented | Only the KOSK aggregation scheme is supported |
 | 12 | Info | Fixed | API cleanup items |
 
 ### 1. Calls before initialisation segfault (High)
@@ -131,6 +131,8 @@ Fix: `G1::aggregate` sets `self` to the identity when the slice is empty. `G1::a
 ### 11. KOSK only (Info)
 
 Only the KOSK aggregation scheme (active on mainnet) can be implemented with this crate. The older no-KOSK scheme (`signing/mcl/multisig/bls.go`) needs scalar multiplication of points, which isn't exposed, so early-epoch aggregate signatures can't be verified.
+
+Resolution: accepted as a known limitation and documented in the README ("Known limitations"). No code change.
 
 ### 12. API cleanup (Info)
 

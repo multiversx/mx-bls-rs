@@ -23,6 +23,10 @@ The `*_checked` functions and `is_valid_point` apply the same input checks as th
 
 Like the node, `fast_aggregate_verify_checked` does not check the public keys themselves: under the KOSK scheme they must already be validated, registered keys.
 
+## Known limitations
+
+Only the KOSK (knowledge of secret key) multi-signature scheme, the one active on MultiversX mainnet, is supported. The older no-KOSK scheme (`signing/mcl/multisig` in mx-chain-crypto-go) needs scalar multiplication of points, which this crate does not expose. Aggregate signatures from early epochs, made with that scheme, therefore cannot be verified with this crate.
+
 ## G1 - Signature
 
 `is_valid_point(&self) -> bool`

@@ -23,6 +23,7 @@ This file contains a centralizes a trace of all published crate versions, with t
 - **Breaking:** `G1::verify` takes the public key by reference (`&G2`), like `verify_checked`.
 - **Breaking:** removes the `GT` type, which nothing in the crate could produce or use.
 - Deprecates `G2::deserialize_g2`, which is identical to `G2::deserialize`.
+- Documents that only the KOSK multi-signature scheme is supported.
 
 
 ## [multiversx-bls 0.2.1] - 2026-05-27
