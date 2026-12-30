@@ -29,7 +29,7 @@ pub fn naive_multi_verify(sigs: &[G1], pubs: &[G2], msgs: &[u8]) -> bool {
         return false;
     }
     for i in 0..n {
-        if !sigs[i].verify(pubs[i], &msgs[i * MSG_SIZE..(i + 1) * MSG_SIZE]) {
+        if !sigs[i].verify(&pubs[i], &msgs[i * MSG_SIZE..(i + 1) * MSG_SIZE]) {
             return false;
         }
     }
