@@ -2,7 +2,7 @@
 
 This file contains a centralizes a trace of all published crate versions, with their changes in short.
 
-## [multiversx-bls 0.3.0] - Unreleased
+## [multiversx-bls 0.3.0] - 2026-12-30
 
 - Fixes a crash at process exit (`free(): double free detected` on Linux) when several threads generated the first keys of a process at the same time: `SecretKey::set_by_csprng` is now serialised.
 - Fixes a segfault when `G1`/`G2` `is_zero` or `is_valid` was the first call in a process: they now initialise the library first.
