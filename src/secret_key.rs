@@ -1,6 +1,7 @@
 use std::fmt;
 use std::mem;
 use std::ptr;
+use std::sync::Mutex;
 use std::sync::atomic::{Ordering, compiler_fence};
 
 use crate::BlsError;
@@ -9,6 +10,13 @@ use crate::constants::MCLBN_FR_UNIT_SIZE;
 use crate::g1::G1;
 use crate::g2::G2;
 use crate::init::{INIT, init_library};
+
+/// Held while the C library generates random numbers.
+///
+/// The C library creates its random generator on first use, without
+/// synchronisation. Two threads doing so at once register its destructor
+/// twice, which aborts the process at exit with a double free.
+static CSPRNG_LOCK: Mutex<()> = Mutex::new(());
 
 /// secret key type
 ///
@@ -52,7 +60,12 @@ impl SecretKey {
     /// init secret key by CSPRNG
     pub fn set_by_csprng(&mut self) {
         INIT.call_once(init_library);
-        if unsafe { blsSecretKeySetByCSPRNG(self) } != 0 {
+        let result = {
+            // The lock guards no data, so a poisoned one is still usable.
+            let _guard = CSPRNG_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+            unsafe { blsSecretKeySetByCSPRNG(self) }
+        };
+        if result != 0 {
             panic!("CSPRNG failed: no system random source available")
         }
         if unsafe { mclBnFr_isZero(self) } == 1 {

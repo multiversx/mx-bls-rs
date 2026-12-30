@@ -1,8 +1,10 @@
 //! The crate must be usable from several threads without external locking.
 //!
-//! This file has a single test, so that in its process the threads also race
-//! to initialise the C library.
+//! What the C library initialises on first use can only be raced once per
+//! process, so `first_key_generation_race` re-runs this test binary many times,
+//! selecting the `child` test through an environment variable.
 
+use std::process::Command;
 use std::sync::Barrier;
 use std::thread;
 
@@ -10,6 +12,9 @@ use multiversx_bls::{G1, G2, SecretKey};
 
 const THREADS: usize = 8;
 const ITERATIONS: usize = 40;
+
+const CHILD_VAR: &str = "MULTIVERSX_BLS_THREADS_CHILD";
+const CHILD_RUNS: usize = 50;
 
 /// Generates keys, then signs, aggregates, serializes and verifies.
 fn round_trip(num_signers: usize, msg: &[u8]) {
@@ -50,4 +55,43 @@ fn concurrent_use() {
             });
         }
     });
+}
+
+/// Every thread generates a key as its first call.
+#[test]
+fn child() {
+    if std::env::var_os(CHILD_VAR).is_none() {
+        return;
+    }
+
+    let barrier = Barrier::new(THREADS);
+    thread::scope(|s| {
+        for _ in 0..THREADS {
+            s.spawn(|| {
+                barrier.wait();
+                SecretKey::default().set_by_csprng();
+            });
+        }
+    });
+}
+
+/// Without `CSPRNG_LOCK`, some of these processes abort at exit on Linux with
+/// "free(): double free detected", after the test itself has passed.
+#[test]
+fn first_key_generation_race() {
+    let exe = std::env::current_exe().unwrap();
+    for run in 0..CHILD_RUNS {
+        let out = Command::new(&exe)
+            .args(["--exact", "child", "--test-threads=1"])
+            .env(CHILD_VAR, "1")
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "run {run}: {}\n{}{}",
+            out.status,
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
 }

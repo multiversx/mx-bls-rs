@@ -40,6 +40,7 @@ Fix: all five archives are now those of `bls-go-binary v1.37.0`, copied from the
 | 10 | Low | Fixed | `aggregate(&[])` keeps a stale value |
 | 11 | Info | Documented | Only the KOSK aggregation scheme is supported |
 | 12 | Info | Fixed | API cleanup items |
+| 13 | Medium | Fixed | Concurrent first key generation aborts the process at exit |
 
 ### 1. Calls before initialisation segfault (High)
 
@@ -144,6 +145,22 @@ Resolution: accepted as a known limitation and documented in the README ("Known 
 
 Fix: `GT` is removed. `G2::deserialize_g2` is deprecated and forwards to `G2::deserialize`; it is kept for now because `mx-sdk-rs` calls it. `G1::verify` takes `&G2`, like `verify_checked`.
 
+### 13. Concurrent first key generation (Medium)
+
+Found on 2026-12-30, while reviewing the fixes above. The C library creates its random generator (`mcl::fp::RandGen`, which opens `/dev/urandom`) on first use, in function-local statics compiled without thread-safe initialisation: none of the archives references `__cxa_guard_acquire`. When two threads make the first `SecretKey::set_by_csprng` call at the same time, both construct it and both register its destructor, so the file is closed twice at exit and glibc aborts with `free(): double free detected`. The generated keys are not affected.
+
+This is reachable from safe code. It is the likely reason for the `BLS_MUTEX` in `mx-sdk-rs`, added in a commit named "fix double free issue" (`a16451e79e`).
+
+Processes aborted out of 200, each with 8 threads generating a key as their first call (Debian 13 containers; x86_64 emulated on an arm64 host):
+
+| | Linux x86_64 | Linux arm64 |
+|---|---|---|
+| 0.2.1 (archives v1.28.2) | 3 | 0 |
+| archives v1.37.0, before the fix | 15 | 150 |
+| after the fix | 0 | 0 |
+
+Fix: `set_by_csprng` holds a lock around the C call, the only one in this crate that uses the random generator. The generator's statics are the only ones of this kind in the archives, apart from a cached macOS version number in the x86_64 macOS one. `tests/threads.rs` repeats the race in 50 fresh processes, and also signs, aggregates and verifies from 8 threads at once.
+
 ## Tests and CI
 
 - ~~No negative tests: invalid encodings, non-subgroup points, identity points, invalid secret keys.~~ Fixed: covered by the Go vectors below, `tests/checked.rs` and `tests/deserialize.rs`.
@@ -167,3 +184,4 @@ Fix: `GT` is removed. `G2::deserialize_g2` is deprecated and forwards to `G2::de
 4. Add checked sign/verify matching Go (done).
 5. Correct FFI types (done), make `set_str` return `Result` (done), harden `SecretKey` (done).
 6. Commit the Go-generated vectors as tests and run them in CI (done); upgrade the archives to v1.37.0 (done).
+7. Serialise key generation (done).
